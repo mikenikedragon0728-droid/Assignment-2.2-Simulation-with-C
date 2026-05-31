@@ -1,0 +1,184 @@
+// WeatherSystem.cs
+// Demonstrates reference type behavior in the simulation.
+
+using System;
+
+namespace WeatherCycleMiniSim
+{
+    public class WeatherSystem
+    {
+        // Numeric value types
+        public int Temperature { get; set; }
+        public int Humidity { get; set; }
+        public int WindSpeed { get; set; }
+
+        // Array of alphanumeric weather condition labels
+        private string[] conditions = { "Sunny", "Cloudy", "Rainy", "Stormy", "Calm" };
+
+        public string CurrentCondition { get; private set; }
+
+        public WeatherSystem()
+        {
+            Temperature = 70;
+            Humidity = 40;
+            WindSpeed = 5;
+            CurrentCondition = "Sunny";
+        }
+
+        // Calculates weather condition based on numeric values
+        public void UpdateCondition()
+        {
+            // Simple logic for demonstration
+            if (WindSpeed > 40 || (Humidity > 70 && Temperature < 50))
+                CurrentCondition = conditions[3]; // Stormy
+            else if (Humidity > 60)
+                CurrentCondition = conditions[2]; // Rainy
+            else if (Humidity > 40)
+                CurrentCondition = conditions[1]; // Cloudy
+            else if (WindSpeed < 5)
+                CurrentCondition = conditions[4]; // Calm
+            else
+                CurrentCondition = conditions[0]; // Sunny
+// MainForm.cs
+// Full WinForms UI logic for WeatherCycle Mini-Sim.
+
+using System;
+using System.Windows.Forms;
+
+namespace WeatherCycleMiniSim
+{
+    public partial class MainForm : Form
+    {
+        // Reference type object shared across UI
+        private WeatherSystem weather;
+
+        public MainForm()
+        {
+            InitializeComponent();
+            weather = new WeatherSystem();
+            InitializeUI();
+        }
+
+        private void InitializeUI()
+        {
+            // Set initial slider values
+            trackTemp.Value = weather.Temperature;
+            trackHumidity.Value = weather.Humidity;
+            trackWind.Value = weather.WindSpeed;
+
+            // Update labels
+            lblTempValue.Text = weather.Temperature.ToString();
+            lblHumidityValue.Text = weather.Humidity.ToString();
+            lblWindValue.Text = weather.WindSpeed.ToString();
+
+            // Populate ComboBox
+            comboMode.Items.Add("Basic");
+            comboMode.Items.Add("Advanced");
+            comboMode.SelectedIndex = 0;
+
+            // Initial weather update
+            UpdateWeatherDisplay();
+        }
+
+        // Called whenever a slider changes
+        private void trackTemp_Scroll(object sender, EventArgs e)
+        {
+            weather.Temperature = trackTemp.Value;
+            lblTempValue.Text = weather.Temperature.ToString();
+            Log("Temperature adjusted.");
+            UpdateWeatherDisplay();
+        }
+
+        private void trackHumidity_Scroll(object sender, EventArgs e)
+        {
+            weather.Humidity = trackHumidity.Value;
+            lblHumidityValue.Text = weather.Humidity.ToString();
+            Log("Humidity adjusted.");
+            UpdateWeatherDisplay();
+        }
+
+        private void trackWind_Scroll(object sender, EventArgs e)
+        {
+            weather.WindSpeed = trackWind.Value;
+            lblWindValue.Text = weather.WindSpeed.ToString();
+            Log("Wind speed adjusted.");
+            UpdateWeatherDisplay();
+        }
+
+        // Updates UI based on weather condition
+        private void UpdateWeatherDisplay()
+        {
+            weather.UpdateCondition();
+            lblCondition.Text = weather.CurrentCondition;
+
+            // Update ProgressBar (weather intensity)
+            progressIntensity.Value = Math.Min(weather.WindSpeed + weather.Humidity / 2, 100);
+
+            // Update PictureBox image
+            switch (weather.CurrentCondition)
+            {
+                case "Sunny":
+                    pictureWeather.Image = Properties.Resources.sunny;
+                    break;
+                case "Cloudy":
+                    pictureWeather.Image = Properties.Resources.cloudy;
+                    break;
+                case "Rainy":
+                    pictureWeather.Image = Properties.Resources.rainy;
+                    break;
+                case "Stormy":
+                    pictureWeather.Image = Properties.Resources.stormy;
+                    break;
+                case "Calm":
+                    pictureWeather.Image = Properties.Resources.calm;
+                    break;
+            }
+        }
+
+        // Reset button
+        private void btnReset_Click(object sender, EventArgs e)
+        {
+            weather = new WeatherSystem(); // Reference type reset
+            InitializeUI();
+            Log("Simulation reset.");
+        }
+
+        // Apply button
+        private void btnApply_Click(object sender, EventArgs e)
+        {
+            Log("Changes applied.");
+            UpdateWeatherDisplay();
+        }
+
+        // Logs user actions to ListBox
+        private void Log(string message)
+        {
+            listHistory.Items.Add($"{DateTime.Now:T} - {message}");
+        }
+    }
+}
+// Only the control declarations — Visual Studio handles layout.
+
+private System.Windows.Forms.TrackBar trackTemp;
+private System.Windows.Forms.TrackBar trackHumidity;
+private System.Windows.Forms.TrackBar trackWind;
+
+private System.Windows.Forms.Label lblTempValue;
+private System.Windows.Forms.Label lblHumidityValue;
+private System.Windows.Forms.Label lblWindValue;
+
+private System.Windows.Forms.Label lblCondition;
+
+private System.Windows.Forms.PictureBox pictureWeather;
+
+private System.Windows.Forms.ComboBox comboMode;
+
+private System.Windows.Forms.Button btnReset;
+private System.Windows.Forms.Button btnApply;
+
+private System.Windows.Forms.ProgressBar progressIntensity;
+
+private System.Windows.Forms.ListBox listHistory;
+        }
+    }
+}
